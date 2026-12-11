@@ -682,7 +682,6 @@ form.addEventListener('submit', async e => {
   const b = document.createElement('b'); b.textContent = `${DSEM[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]} · ${hora}`; det.appendChild(b);
   det.appendChild(document.createTextNode(`${pessoasEnv} pessoa${pessoasEnv === 1 ? '' : 's'} em nome de ${nome}`));
   const cod = 'BP-' + String(resId).replace(/-/g, '').slice(0, 6).toUpperCase();
-  const cs = document.createElement('span'); cs.className = 'cod'; cs.textContent = 'Código ' + cod; det.appendChild(cs);
   const grupo = pessoasEnv > 6;
   prepGuardar({ cod, nome, dia, hora, pessoas: pessoasEnv, grupo, email, d });
   ao('#confT').textContent = grupo ? 'Pedido recebido!' : 'Mesa reservada!';
@@ -696,7 +695,7 @@ function prepGuardar(r) {
   const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const quandoLongo = `${DIAS[r.d.getDay()]}, ${r.d.getDate()} de ${MESES[r.d.getMonth()]}, às ${r.hora}`;
-  const txt = `*Beach Pizza Cascais*\n${estado}\n\nData: ${quandoLongo}\nPessoas: ${r.pessoas}\nNome: ${r.nome}\nCódigo: ${r.cod}\n\nMorada: Marina de Cascais, Loja 45 AB, Cascais\nMapa: https://maps.google.com/?q=Beach+Pizza+Cascais\nTelefone: +351 964 757 097\n\nMostre esta mensagem ao chegar.`;
+  const txt = `*Beach Pizza Cascais*\n${estado}\n\nData: ${quandoLongo}\nPessoas: ${r.pessoas}\nNome: ${r.nome}\n\nMorada: Marina de Cascais, Loja 45 AB, Cascais\nMapa: https://maps.google.com/?q=Beach+Pizza+Cascais\nTelefone: +351 964 757 097\n\nMostre esta mensagem ao chegar.`;
   const txtSimples = txt.replace(/\*/g, '');
   ao('#gWpp').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
   const assunto = `Reserva Beach Pizza Cascais - ${quandoLongo}`;
@@ -705,7 +704,7 @@ function prepGuardar(r) {
   const [hh, mm] = r.hora.split(':').map(Number);
   const ini = r.dia.replace(/-/g, '') + 'T' + p2(hh) + p2(mm) + '00';
   const fimD = new Date(2000, 0, 1, hh + 2, mm); const fim = r.dia.replace(/-/g, '') + 'T' + p2(fimD.getHours()) + p2(fimD.getMinutes()) + '00';
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Beach Pizza Cascais//Reservas//PT', 'BEGIN:VEVENT', 'UID:' + r.cod + '@beachpizzacascais.pt', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Beach Pizza Cascais//Reservas//PT', 'BEGIN:VEVENT', 'UID:' + Date.now() + '-' + r.dia + '@beachpizzacascais.pt', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
     'DTSTART;TZID=Europe/Lisbon:' + ini, 'DTEND;TZID=Europe/Lisbon:' + fim, 'SUMMARY:Reserva Beach Pizza Cascais (' + r.pessoas + ' pax)', 'LOCATION:Beach Pizza Cascais\\, Marina de Cascais\\, Loja 45 AB',
     'DESCRIPTION:' + txtSimples.replace(/\n/g, '\\n').replace(/,/g, '\\,'), 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Reserva no Beach Pizza', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   ao('#gCal').onclick = () => {
