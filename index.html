@@ -639,6 +639,7 @@ ao('#pp').addEventListener('click', () => { pessoas = Math.min(30, pessoas + 1);
 
 let ultimoFoco = null;
 function abrir() {
+  window.dsEvento && dsEvento('reserva_aberta');
   ultimoFoco = document.activeElement;
   res.className = 'res on'; ficha.classList.remove('feito');
   ao('#erro').textContent = ''; aEnviar = false; ao('#enviar').disabled = false;
@@ -674,7 +675,7 @@ form.addEventListener('submit', async e => {
       const r = await fetch(CFG.url + '/rest/v1/rpc/reserva_site', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key },
         body: JSON.stringify({ p_token: CFG.token, p_nome: nome, p_tel: tel, p_email: email || null, p_pessoas: pessoas, p_data: dia, p_hora: hora, p_nota: nota || null, p_idioma: (navigator.language || 'pt').slice(0, 2) }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j && j.ok) { ok = true; resId = j.id || ''; } else erro.textContent = ERROS[j && j.erro] || 'Não foi possível reservar. Tente de novo.';
+      if (r.ok && j && j.ok) { ok = true; resId = j.id || ''; window.dsEvento && dsEvento('reserva_enviada'); } else erro.textContent = ERROS[j && j.erro] || 'Não foi possível reservar. Tente de novo.';
     } catch (_) { erro.textContent = 'Sem ligação. Verifique a internet e tente de novo.'; }
   } else { ok = true; resId = 'demo0000'; ao('#demo').hidden = false; }
   bt.disabled = false; bt.textContent = 'Confirmar reserva'; aEnviar = false;
@@ -718,6 +719,15 @@ function prepGuardar(r) {
   };
 }
 }
+</script>
+<script>
+/* Fase 4: contagens anónimas (sem cookies, sem IP, sem identificar visitantes) — Supabase registar_evento */
+(()=>{const U='https://brisrzuvvxkkzhmhsgro.supabase.co/rest/v1/rpc/registar_evento',K='sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
+const ev=e=>{try{fetch(U,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({p_site:'beachpizza',p_pagina:location.pathname,p_evento:e})}).catch(()=>{})}catch(_){}};
+window.dsEvento=ev;ev('visita');
+document.addEventListener('click',x=>{const a=x.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
+ if(/criar-conta/.test(h))ev('cta_comecar');else if(/^mailto:/i.test(h))ev(/plano/i.test(h)?'cta_plano':'email');else if(/wa\.me|whatsapp/i.test(h))ev('whatsapp');else if(/^tel:/i.test(h))ev('telefone');else if(/google\.[a-z.]+\/maps|maps\.app|maps\.google/i.test(h))ev('mapa')},true);
+})();
 </script>
 </body>
 </html>
